@@ -1,0 +1,46 @@
+ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('Synthetic wireframe curve fixture'),'2;1');
+FILE_NAME('wireframe-curves.step','2000-01-01T00:00:00',(''),(''),'','','');
+FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 3 1 1 }'));
+ENDSEC;
+DATA;
+#1 = APPLICATION_CONTEXT('automotive design');
+#2 = APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2001,#1);
+#3 = PRODUCT_CONTEXT('',#1,'mechanical');
+#4 = PRODUCT('WIRE_SAMPLE','WIRE_SAMPLE','Synthetic wireframe sample',(#3));
+#5 = PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE('','',#4,.NOT_KNOWN.);
+#6 = PRODUCT_DEFINITION_CONTEXT('part definition',#1,'design');
+#7 = PRODUCT_DEFINITION('design','',#5,#6);
+#8 = PRODUCT_DEFINITION_SHAPE('','',#7);
+#9 = (LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.));
+#10 = (NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.));
+#11 = (NAMED_UNIT(*) SOLID_ANGLE_UNIT() SI_UNIT($,.STERADIAN.));
+#12 = (GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNIT_ASSIGNED_CONTEXT((#9,#10,#11)) REPRESENTATION_CONTEXT('',''));
+
+#20 = CARTESIAN_POINT('line start',(0.,0.,0.));
+#21 = CARTESIAN_POINT('line end',(100.,0.,0.));
+#22 = DIRECTION('line direction',(1.,0.,0.));
+#23 = VECTOR('line vector',#22,1.);
+#24 = LINE('100 mm straight line',#20,#23);
+#25 = TRIMMED_CURVE('straight line segment',#24,(#20),(#21),.T.,.CARTESIAN.);
+
+#30 = CARTESIAN_POINT('arc centre',(120.,0.,0.));
+#31 = DIRECTION('arc axis',(0.,0.,1.));
+#32 = DIRECTION('arc x direction',(1.,0.,0.));
+#33 = AXIS2_PLACEMENT_3D('arc placement',#30,#31,#32);
+#34 = CIRCLE('radius 10 mm circle',#33,10.);
+#35 = CARTESIAN_POINT('arc start',(130.,0.,0.));
+#36 = CARTESIAN_POINT('arc end',(120.,10.,0.));
+#37 = TRIMMED_CURVE('quarter circle arc',#34,(#35),(#36),.T.,.CARTESIAN.);
+
+#40 = CARTESIAN_POINT('spline control 1',(0.,20.,0.));
+#41 = CARTESIAN_POINT('spline control 2',(30.,50.,0.));
+#42 = CARTESIAN_POINT('spline control 3',(70.,-10.,0.));
+#43 = CARTESIAN_POINT('spline control 4',(100.,20.,0.));
+#44 = B_SPLINE_CURVE_WITH_KNOTS('cubic spline',3,(#40,#41,#42,#43),.UNSPECIFIED.,.F.,.F.,(4,4),(0.,1.),.UNSPECIFIED.);
+#50 = GEOMETRIC_CURVE_SET('wireframe curves',(#25,#37,#44));
+#51 = SHAPE_REPRESENTATION('wireframe sample',(#50),#12);
+#52 = SHAPE_DEFINITION_REPRESENTATION(#8,#51);
+ENDSEC;
+END-ISO-10303-21;

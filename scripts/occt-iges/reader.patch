@@ -1,0 +1,103 @@
+diff --git a/facade/generated/bindings.cpp b/facade/generated/bindings.cpp
+index 44d1878..9cd02f8 100644
+--- a/facade/generated/bindings.cpp
++++ b/facade/generated/bindings.cpp
+@@ -45,6 +45,10 @@ EMSCRIPTEN_BINDINGS(occt_wasm) {
+         .property("indexCount", &MeshBatchData::indexCount)
+         .property("shapeCount", &MeshBatchData::shapeCount);
+ 
++    value_object<IgesImportResult>("IgesImportResult")
++        .field("shape", &IgesImportResult::shape)
++        .field("unitFlag", &IgesImportResult::unitFlag);
++
+     // BBoxData
+     value_object<BBoxData>("BBoxData")
+         .field("xmin", &BBoxData::xmin)
+@@ -345,6 +349,7 @@ EMSCRIPTEN_BINDINGS(occt_wasm) {
+ 
+         // io
+         .function("importStep", &OcctKernel::importStep)
++        .function("importIgesFile", &OcctKernel::importIgesFile)
+         .function("exportStep", &OcctKernel::exportStep)
+         .function("exportStepWithUnit", &OcctKernel::exportStepWithUnit)
+         .function("exportStepWithOptions", &OcctKernel::exportStepWithOptions)
+diff --git a/facade/include/occt_kernel.h b/facade/include/occt_kernel.h
+index 723116d..6d930b1 100644
+--- a/facade/include/occt_kernel.h
++++ b/facade/include/occt_kernel.h
+@@ -21,6 +21,11 @@
+ #include <TopoDS_Shape.hxx>
+ #include <UnitsMethods_LengthUnit.hxx>
+ 
++struct IgesImportResult {
++    uint32_t shape;
++    int unitFlag;
++};
++
+ class BRepOffsetAPI_ThruSections;
+ class Bnd_Box;
+ class BRepTools_History;
+@@ -525,6 +530,7 @@ class OcctKernel {
+ 
+     // --- I/O ---
+     uint32_t importStep(const std::string& data);
++    IgesImportResult importIgesFile(const std::string& path);
+     std::string exportStep(uint32_t id);
+     std::string exportStepWithUnit(uint32_t id, const std::string& unit);
+     std::string exportStepWithOptions(uint32_t id, const std::string& unit,
+diff --git a/facade/src/iges_reader.cpp b/facade/src/iges_reader.cpp
+new file mode 100644
+index 0000000..f90cc2b
+--- /dev/null
++++ b/facade/src/iges_reader.cpp
+@@ -0,0 +1,37 @@
++#include "occt_kernel.h"
++
++#include <IFSelect_ReturnStatus.hxx>
++#include <IGESControl_Reader.hxx>
++#include <IGESData_IGESModel.hxx>
++#include <Standard_Failure.hxx>
++
++#include <cmath>
++#include <stdexcept>
++
++IgesImportResult OcctKernel::importIgesFile(const std::string& path) {
++    try {
++        IGESControl_Reader reader;
++        if (reader.ReadFile(path.c_str()) != IFSelect_RetDone || reader.IGESModel().IsNull()) {
++            throw std::runtime_error("IGES ファイルの形式を確認できません。");
++        }
++
++        auto& global = reader.IGESModel()->ChangeGlobalSection();
++        const int unitFlag = global.UnitFlag();
++        if (unitFlag < 1 || unitFlag == 3 || unitFlag > 11) {
++            throw std::runtime_error("IGES の単位を確認できません。");
++        }
++        if (!std::isfinite(global.Scale()) || global.Scale() != 1.0) {
++            throw std::runtime_error("IGES のモデル倍率が1のファイルを選択してください。");
++        }
++        // OCCT converts the source geometry and its placement together.
++        global.SetCascadeUnit(1.0);
++        reader.TransferRoots();
++        const auto shape = reader.OneShape();
++        if (shape.IsNull()) {
++            throw std::runtime_error("IGES から形状を読み取れません。");
++        }
++        return {store(shape), unitFlag};
++    } catch (const Standard_Failure&) {
++        throw std::runtime_error("IGES から形状を読み取れません。");
++    }
++}
+diff --git a/xtask/src/build.rs b/xtask/src/build.rs
+index e2b0ef2..1b1a2e3 100644
+--- a/xtask/src/build.rs
++++ b/xtask/src/build.rs
+@@ -158,8 +158,6 @@ fn compile_facade(sh: &Shell, root: &Path) -> Result<Vec<PathBuf>> {
+ 
+ /// OCCT static libraries not used by the facade — excluded from linking.
+ const EXCLUDED_LIBS: &[&str] = &[
+-    // IGES exchange (deliberately excluded — STEP is the modern standard, saves ~1-2 MB)
+-    "libTKDEIGES.a",
+     // Persistence / serialization
+     "libTKStd.a",
+     "libTKStdL.a",

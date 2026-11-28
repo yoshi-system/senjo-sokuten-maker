@@ -1,0 +1,8 @@
+Senjo IGES synthetic geometry                                           S      1
+1H,,1H;,5HSENJO,8Htest.igs,5HSENJO,5HSENJO,32,38,6,308,15,5HSENJO,1.0,2,G      1
+2HMM,1,0.01,15H20000101.000000,0.000001,1000.,5HSENJO,5HSENJO,11,0,15H20G      2
+000101.000000;                                                          G      3
+     110       1       0       0       0       0       0       000000000D      1
+     110       0       0       1       0       0       0    LINE       0D      2
+110,10.0,20.0,30.0,110.0,20.0,30.0;                                    1P      1
+S      1G      3D      2P      1                                        T      1

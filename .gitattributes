@@ -1,0 +1,8 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+*.step text eol=lf
+*.igs text eol=lf whitespace=-blank-at-eol
+scripts/occt-iges/reader.patch text eol=lf whitespace=-blank-at-eol
+examples/csv/*.csv text eol=crlf
+licenses/*.txt text eol=lf
+licenses/LICENSE_LGPL_21.txt whitespace=-blank-at-eol

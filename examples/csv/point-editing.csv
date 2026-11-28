@@ -1,0 +1,5 @@
+point_name,X,Y,Z
+Left,10,20,30
+Right,110,20,30
+Repair,130,22,30
+Delete,500,20,30

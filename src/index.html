@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>線上測点メーカー</title>
+  <style>{{STYLE}}</style>
+</head>
+<body>
+  <main>
+    <header class="app-header">
+      <h1>線上測点メーカー</h1>
+      <div class="file-control">
+        <label for="step-file">STEP・IGESファイル</label>
+        <div class="step-file-actions">
+          <input id="step-file" type="file" accept=".step,.stp,.igs,.iges" disabled>
+          <button type="button" id="cancel-step" aria-describedby="status" disabled>読込を中止</button>
+        </div>
+      </div>
+    </header>
+    <p id="status" role="status">OCCTを初期化しています…</p>
+    <div id="step-loading" class="step-loading" hidden>
+      <progress aria-label="ファイル読込の進行状況"></progress>
+    </div>
+    <section id="project-workspace" class="panel project-workspace" aria-labelledby="project-title" hidden>
+      <div class="panel-header">
+        <h2 id="project-title">プロジェクト</h2>
+        <div class="project-controls">
+          <button type="button" id="save-project" disabled>作業状態を保存</button>
+          <div class="file-control">
+            <label for="open-project">プロジェクトを開く</label>
+            <input id="open-project" type="file" accept=".json,application/json" disabled>
+          </div>
+        </div>
+      </div>
+      <p id="project-status" class="section-status" aria-live="polite"></p>
+      <ul id="project-warnings" class="notice" hidden></ul>
+    </section>
+    <div id="model-workspace" class="model-workspace" hidden>
+      <section class="panel preview-panel" aria-labelledby="preview-title">
+        <div class="panel-header">
+          <h2 id="preview-title">3Dプレビュー</h2>
+          <div class="toolbar" aria-label="プレビュー操作" role="group">
+            <button type="button" id="zoom-out" aria-label="縮小">−</button>
+            <button type="button" id="zoom-in" aria-label="拡大">＋</button>
+            <button type="button" id="reset-view">全体表示</button>
+          </div>
+        </div>
+        <canvas id="model-preview" aria-label="CADモデルと測点の3Dプレビュー" aria-describedby="preview-help"></canvas>
+        <div class="preview-footer">
+          <p id="preview-help">ドラッグで回転、クリックで選択・解除</p>
+          <ul class="legend" aria-label="プレビューの凡例">
+            <li class="legend-target">測定線</li>
+            <li class="legend-selected">選択中</li>
+            <li class="legend-point">測点</li>
+            <li class="legend-csv">CSV・統合点</li>
+            <li class="legend-invalid">異常点</li>
+            <li class="legend-other">対象外</li>
+          </ul>
+        </div>
+        <section id="line-detail" class="line-detail" aria-labelledby="detail-title" hidden>
+          <h3 id="detail-title">選択した線</h3>
+          <dl>
+            <div><dt>線ID</dt><dd id="detail-id"></dd></div>
+            <div><dt>始点 XYZ (mm)</dt><dd id="detail-start"></dd></div>
+            <div><dt>終点 XYZ (mm)</dt><dd id="detail-end"></dd></div>
+          </dl>
+        </section>
+      </section>
+      <section class="panel lines-panel" aria-labelledby="lines-title">
+        <div class="panel-header">
+          <h2 id="lines-title">線一覧</h2>
+          <span id="selection-count" aria-live="polite"></span>
+        </div>
+        <div class="line-controls">
+          <div class="prefix-control">
+            <label for="line-prefix">線IDの接頭辞</label>
+            <input type="text" id="line-prefix" value="LINE_" spellcheck="false" autocomplete="off">
+          </div>
+          <div class="toolbar">
+            <button type="button" id="select-all">すべて選択</button>
+            <button type="button" id="clear-selection">選択解除</button>
+          </div>
+        </div>
+        <p id="no-lines" class="notice" hidden>測定対象にできる線がありません。書き出したファイルにワイヤーフレームやスケッチ線が含まれているか確認してください。</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">選択</th><th scope="col">線ID</th><th scope="col">線種</th><th scope="col">概算長さ (mm)</th><th scope="col">判定</th></tr>
+            </thead>
+            <tbody id="model-lines"></tbody>
+          </table>
+        </div>
+        <div id="line-pager" class="point-pager" hidden>
+          <button type="button" id="previous-lines">前へ</button>
+          <span id="line-range" aria-live="polite"></span>
+          <button type="button" id="next-lines">次へ</button>
+        </div>
+      </section>
+    </div>
+    <div id="measurement-workspace" class="measurement-workspace" hidden>
+      <section class="panel placement-panel" aria-labelledby="placement-title">
+        <div class="panel-header">
+          <h2 id="placement-title">点配置</h2>
+          <button type="button" id="calculate-points" class="primary-button">測点を計算</button>
+        </div>
+        <p id="placement-status" class="section-status" aria-live="polite"></p>
+        <div id="placement-controls" class="placement-controls" hidden>
+          <div class="field">
+            <label for="placement-line">設定する線</label>
+            <select id="placement-line"></select>
+          </div>
+          <div class="field">
+            <label for="placement-mode">配置方式</label>
+            <select id="placement-mode"><option value="count">点数指定</option><option value="pitch">ピッチ指定</option></select>
+          </div>
+          <div class="field" id="point-count-field">
+            <label for="point-count">点数</label>
+            <input type="number" id="point-count" min="2" step="1" inputmode="numeric">
+          </div>
+          <div id="pitch-fields" class="pitch-fields" hidden>
+            <div class="field">
+              <label for="point-pitch">ピッチ (mm)</label>
+              <input type="number" id="point-pitch" step="any" inputmode="decimal">
+            </div>
+            <label class="check-field"><input type="checkbox" id="include-start"> 始点を含める</label>
+            <label class="check-field"><input type="checkbox" id="include-end"> 終点を含める</label>
+          </div>
+        </div>
+        <div id="placement-summary" class="table-scroll" hidden>
+          <table aria-label="線ごとの配置結果">
+            <thead><tr><th scope="col">線ID</th><th scope="col">点数</th><th scope="col">始点側余り (mm)</th><th scope="col">終点側余り (mm)</th></tr></thead>
+            <tbody id="placement-results"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel point-panel" aria-labelledby="points-title">
+        <div class="panel-header">
+          <h2 id="points-title">測点一覧</h2>
+          <span id="point-total" class="section-status" aria-live="polite">0 点</span>
+        </div>
+        <div class="csv-controls">
+          <label class="check-field"><input type="checkbox" id="csv-bom" checked> UTF-8 BOM付き</label>
+          <button type="button" id="download-csv">点CSVを保存</button>
+        </div>
+        <p id="duplicate-warning" class="notice" aria-live="polite" hidden></p>
+        <p id="empty-points" class="section-status">表示する測点がありません。</p>
+        <div id="point-table" class="table-scroll" hidden>
+          <table aria-label="座標はmm">
+            <thead><tr><th scope="col">線ID</th><th scope="col">点名</th><th scope="col">X (mm)</th><th scope="col">Y (mm)</th><th scope="col">Z (mm)</th></tr></thead>
+            <tbody id="measurement-points"></tbody>
+          </table>
+        </div>
+        <div id="point-pager" class="point-pager" hidden>
+          <button type="button" id="previous-points">前へ</button>
+          <span id="point-range" aria-live="polite"></span>
+          <button type="button" id="next-points">次へ</button>
+        </div>
+      </section>
+    </div>
+    <section id="csv-workspace" class="panel csv-workspace" aria-labelledby="csv-title" hidden>
+      <div class="panel-header">
+        <h2 id="csv-title">点CSVの編集・統合</h2>
+        <div class="toolbar">
+          <label class="check-field"><input type="checkbox" id="valid-csv-bom" checked> 有効点CSVにBOMを付ける</label>
+          <button type="button" id="download-valid-csv">有効点をCSVに保存</button>
+        </div>
+      </div>
+      <div class="line-controls">
+        <div class="file-control">
+          <label for="import-csv">点CSVファイル</label>
+          <input id="import-csv" type="file" accept=".csv,text/csv" disabled>
+        </div>
+        <div class="field">
+          <label for="csv-tolerance">線上判定の許容値 (mm)</label>
+          <input id="csv-tolerance" type="number" min="0" step="any" inputmode="decimal" value="0.001">
+        </div>
+        <label class="check-field"><input type="checkbox" id="csv-coordinate-lock" checked> 異常点の座標をロック</label>
+        <button type="button" id="append-calculated-points" disabled>計算した測点を追加</button>
+      </div>
+      <fieldset class="csv-interval">
+        <legend>同じ測定線の2点間に追加</legend>
+        <div class="field"><label for="interval-first">1点目</label><select id="interval-first" disabled></select></div>
+        <div class="field"><label for="interval-second">2点目</label><select id="interval-second" disabled></select></div>
+        <div class="field"><label for="interval-mode">区間の配置方式</label><select id="interval-mode"><option value="count">点数指定</option><option value="pitch">ピッチ指定</option></select></div>
+        <div class="field" id="interval-count-field"><label for="interval-count">追加する点数</label><input id="interval-count" type="number" min="1" step="1" value="1"></div>
+        <div class="field" id="interval-pitch-field" hidden><label for="interval-pitch">区間ピッチ (mm)</label><input id="interval-pitch" type="number" min="0" step="any" value="10"></div>
+        <button type="button" id="add-interval-points" disabled>2点間に配置</button>
+      </fieldset>
+      <p id="csv-status" class="section-status" aria-live="polite"></p>
+      <p id="csv-duplicate-warning" class="notice" aria-live="polite" hidden></p>
+      <div id="csv-point-table" class="table-scroll" hidden>
+        <table aria-label="CSV取込点と判定">
+          <thead><tr><th scope="col">CSV行・追加元</th><th scope="col">点名</th><th scope="col">X (mm)</th><th scope="col">Y (mm)</th><th scope="col">Z (mm)</th><th scope="col">照合線</th><th scope="col">距離 (mm)</th><th scope="col">判定</th><th scope="col">操作</th></tr></thead>
+          <tbody id="csv-points"></tbody>
+        </table>
+      </div>
+    </section>
+    <details class="license-notice" id="license-notice">
+      <summary>Open CASCADE Technology を使用しています（GNU LGPL 2.1・例外文）</summary>
+      <h2>同梱ライブラリ</h2>
+      <p>occt-wasm 5.18.3のJavaScriptラッパーはMITライセンスです。Open CASCADE Technology 8.0.1のWASMはGNU LGPL 2.1とOpen CASCADEの例外文に従います。WASMにはIGES読込を追加したラッパーがリンクされています。</p>
+      {{LICENSES}}
+    </details>
+    <p class="developer-credit">Developed by ヨシ！システム</p>
+  </main>
+  <script id="occt-wasm" type="application/octet-stream">{{WASM}}</script>
+  <script id="geometry-worker-source" type="text/plain">{{GEOMETRY_WORKER}}</script>
+  <script type="module">{{SCRIPT}}</script>
+</body>
+</html>
