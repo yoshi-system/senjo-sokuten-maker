@@ -24,7 +24,7 @@ npm run check
 npm run test:iges
 ```
 
-ソースビルドはOCCTの静的アーカイブとラッパーをコンパイルし、ローダーとWASMを `vendor/occt-iges/` に生成して、対応するSHA-256を同フォルダの `checksums.json` に記録します。`npm run check` は実ファイルのハッシュを照合してから `dist/senjo-sokuten-maker.html` に埋め込みます。WASM・生成ローダー・HTMLはGit管理外です。
+ソースビルドはOCCTの静的アーカイブとラッパーをコンパイルし、ローダーとWASMを `vendor/occt-iges/` に生成して、対応するSHA-256を同フォルダの `checksums.json` に記録します。`npm run check` は実ファイルのハッシュを照合してから `dist/senjo-sokuten-maker.html` に埋め込みます。WASM、生成ローダー、生成済みハッシュ、HTMLはGit管理外です。
 
 同じディレクトリ構成では `sh scripts/occt-iges/build.sh` でも実行できます。この入口からも、対応ソースを使って全ライブラリをコンパイルします。
 

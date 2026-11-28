@@ -2,9 +2,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { parse as parseJavaScript } from 'acorn';
 import { parse as parseHtml } from 'parse5';
-import { contentSecurityPolicy, developerCreditUrl, outputFile, readDeveloperLogoDataUrl, sha256, wasmSha256 } from './package-html.mjs';
+import { contentSecurityPolicy, developerCreditUrl, outputFile, readDeveloperLogoDataUrl, readKernelChecksums, sha256 } from './package-html.mjs';
 
-const [html, embeddedDeveloperLogo] = await Promise.all([readFile(outputFile, 'utf8'), readDeveloperLogoDataUrl()]);
+const [html, embeddedDeveloperLogo, { wasm: wasmSha256 }] = await Promise.all([
+  readFile(outputFile, 'utf8'),
+  readDeveloperLogoDataUrl(),
+  readKernelChecksums(),
+]);
 const document = parseHtml(html, {
   onParseError: error => assert.fail(`Invalid HTML at line ${error.startLine}: ${error.code}`),
 });

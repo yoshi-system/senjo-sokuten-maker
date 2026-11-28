@@ -1,10 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import kernelChecksums from '../vendor/occt-iges/checksums.json' with { type: 'json' };
 
 export const outputFile = new URL('../dist/senjo-sokuten-maker.html', import.meta.url);
-export const wasmSha256 = kernelChecksums.wasm;
-export const occtLoaderSha256 = kernelChecksums.loader;
 export const developerCreditUrl = 'https://childsdaysmemory.com/yoshisystem';
 
 export const licenseFiles = [
@@ -22,6 +19,11 @@ export const licenseFiles = [
   ['LLVM libc', 'licenses/llvm-libc.txt'],
   ['mimalloc', 'licenses/mimalloc.txt'],
 ];
+
+export async function readKernelChecksums() {
+  const source = await readFile(new URL('../vendor/occt-iges/checksums.json', import.meta.url), 'utf8');
+  return JSON.parse(source);
+}
 
 export async function readDeveloperLogoDataUrl() {
   const logo = await readFile(new URL('../assets/yoshisystem-logo.webp', import.meta.url));

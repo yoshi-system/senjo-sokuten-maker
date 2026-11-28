@@ -3,3 +3,4 @@
 /.DS_Store
 /vendor/occt-iges/occt-wasm.mjs
 /vendor/occt-iges/occt-wasm.wasm.gz
+/vendor/occt-iges/checksums.json

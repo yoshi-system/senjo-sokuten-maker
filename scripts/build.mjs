@@ -4,18 +4,20 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { build, transform } from 'esbuild';
 import {
-  contentSecurityPolicy, developerCreditUrl, licenseFiles, occtLoaderSha256, outputFile, readDeveloperLogoDataUrl, sha256, wasmSha256,
+  contentSecurityPolicy, developerCreditUrl, licenseFiles, outputFile, readDeveloperLogoDataUrl, readKernelChecksums, sha256,
 } from './package-html.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const kernel = new URL('../vendor/occt-iges/', import.meta.url);
 
 try {
-  await Promise.all(['occt-wasm.mjs', 'occt-wasm.wasm.gz'].map(filename => access(new URL(filename, kernel))));
+  await Promise.all(['occt-wasm.mjs', 'occt-wasm.wasm.gz', 'checksums.json'].map(filename => access(new URL(filename, kernel))));
 } catch (error) {
   if (error.code !== 'ENOENT') throw error;
   throw new Error('OCCT build files are missing. See scripts/occt-iges/README.md.', { cause: error });
 }
+
+const { loader: occtLoaderSha256, wasm: wasmSha256 } = await readKernelChecksums();
 
 // The npm loader also supports Node and URL-loaded WASM. Disable those paths
 // in this bundle, where OcctKernel receives the bytes embedded in the HTML.
