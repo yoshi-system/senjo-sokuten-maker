@@ -643,6 +643,7 @@ async function checkLicenses(page) {
   assert.match(await summary.textContent(), /Open CASCADE Technology.*LGPL 2\.1/);
   await summary.click();
   assert(await text.first().isVisible());
+  assert.match(await notice.textContent(), /Copyright \(c\) 1999-2026 by OPEN CASCADE S\.A\.S\./);
   assert.equal(await text.count(), licenseFiles.length);
   for (const [index, [, filename]] of licenseFiles.entries()) {
     const source = await readFile(new URL(`../${filename}`, import.meta.url), 'utf8');
