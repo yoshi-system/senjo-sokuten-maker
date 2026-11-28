@@ -26,7 +26,7 @@ npm run test:iges
 
 ソースビルドはOCCTの静的アーカイブとラッパーをコンパイルし、ローダーとWASMを `vendor/occt-iges/` に生成して、対応するSHA-256を同フォルダの `checksums.json` に記録します。`npm run check` は実ファイルのハッシュを照合してから `dist/senjo-sokuten-maker.html` に埋め込みます。WASM・生成ローダー・HTMLはGit管理外です。
 
-従来の [Docker ビルダーでのリンク手順](build.sh) は、固定イメージ内のビルド済みOCCTアーカイブを使います。[上流のビルダー定義](https://github.com/andymai/occt-wasm/blob/3c2c862be55db0dbb6cc157296f1018418ed31b2/Dockerfile.builder)
+同じディレクトリ構成では `sh scripts/occt-iges/build.sh` でも実行できます。この入口からも、対応ソースを使って全ライブラリをコンパイルします。
 
 ## 改変した OCCT での検証
 
@@ -40,4 +40,4 @@ npm run check
 npm run verify -- --relink-probe
 ```
 
-診断パッチだけを検証する場合は、同じバージョンで構築済みのアーカイブがあるディレクトリを `SENJO_OCCT_PROBE_BASE_LIBS` に指定できます。変更対象の `TKernel` をソースからビルドし、指定のアーカイブのコピーに差し替えてリンクします。ソースの変更箇所に応じた全体のビルドにはこの変数を指定せず実行します。 [第三者ライセンスと配布時の確認事項](../../THIRD_PARTY_NOTICES.md)
+[第三者ライセンスと配布時の確認事項](../../THIRD_PARTY_NOTICES.md)

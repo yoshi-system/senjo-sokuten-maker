@@ -58,17 +58,7 @@ set --
 if [ "${SENJO_OCCT_RELINK_PROBE:-0}" = 1 ]; then
     set -- --relink-probe
 fi
-if [ -n "${SENJO_OCCT_PROBE_BASE_LIBS:-}" ]; then
-    # Only the diagnostic patch touches TKernel. This option is for that test.
-    test "$#" -eq 1
-    cmake --build "$occt_build" --target TKernel --parallel "$jobs"
-    mkdir -p "$build_dir/probe-libraries"
-    cp "$SENJO_OCCT_PROBE_BASE_LIBS/"*.a "$build_dir/probe-libraries/"
-    cp "$libraries/libTKernel.a" "$build_dir/probe-libraries/"
-    libraries="$build_dir/probe-libraries"
-else
-    cmake --build "$occt_build" --parallel "$jobs"
-fi
+cmake --build "$occt_build" --parallel "$jobs"
 
 wrapper_build=$(mktemp -d "$build_dir/wrapper-build.XXXXXXXX")
 trap 'rm -rf "$wrapper_build"' EXIT
