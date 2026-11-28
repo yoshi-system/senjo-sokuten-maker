@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { parse as parseJavaScript } from 'acorn';
 import { parse as parseHtml } from 'parse5';
-import { contentSecurityPolicy, outputFile, sha256, wasmSha256 } from './package-html.mjs';
+import { contentSecurityPolicy, developerCreditUrl, outputFile, readDeveloperLogoDataUrl, sha256, wasmSha256 } from './package-html.mjs';
 
-const html = await readFile(outputFile, 'utf8');
+const [html, embeddedDeveloperLogo] = await Promise.all([readFile(outputFile, 'utf8'), readDeveloperLogoDataUrl()]);
 const document = parseHtml(html, {
   onParseError: error => assert.fail(`Invalid HTML at line ${error.startLine}: ${error.code}`),
 });
@@ -16,10 +16,26 @@ const blockedElements = new Set(['base', 'embed', 'frame', 'iframe', 'link', 'ob
 const policies = [];
 const scripts = [];
 const styles = [];
+let developerLink;
+let developerLogo;
 
 function inspectHtml(node) {
   const attrs = Object.fromEntries((node.attrs ?? []).map(({ name, value }) => [name, value]));
+  // The developer credit is user-initiated navigation, with a locally embedded image.
+  if (node.tagName === 'a' && attrs.class === 'developer-credit-link') {
+    assert(!developerLink, 'Expected only one developer link');
+    assert.equal(attrs.href, developerCreditUrl);
+    assert.equal(attrs.target, '_blank');
+    assert.equal(attrs.rel, 'noopener noreferrer');
+    developerLink = node;
+  }
+  if (node.tagName === 'img' && node.parentNode === developerLink) {
+    assert(!developerLogo, 'Expected only one developer logo');
+    assert(attrs.src === embeddedDeveloperLogo, 'Developer logo must match the embedded WebP');
+    developerLogo = node;
+  }
   for (const name of Object.keys(attrs)) {
+    if ((node === developerLink && name === 'href') || (node === developerLogo && name === 'src')) continue;
     assert(!resourceAttributes.has(name) && !/^on/i.test(name) && name !== 'style', `Unexpected HTML attribute: ${name}`);
   }
   assert(!blockedElements.has(node.tagName), `Unexpected HTML element: ${node.tagName}`);
@@ -35,6 +51,7 @@ function inspectHtml(node) {
 }
 
 inspectHtml(document);
+assert(developerLink && developerLogo, 'Expected the developer logo and link');
 assert.equal(scripts.length, 3, 'Expected one inline app script, one worker source and one embedded WASM block');
 const [wasmBlock, workerBlock, appBlock] = scripts;
 const { attrs: wasmAttrs, source: wasmBase64 } = wasmBlock;
@@ -88,4 +105,11 @@ function verifyBundle(source, expectedWorkers) {
 
 verifyBundle(script, 1);
 verifyBundle(workerBlock.source, 0);
+
+if (process.argv.includes('--relink-probe')) {
+  const { default: createModule } = await import('../vendor/occt-iges/occt-wasm.mjs');
+  const module = await createModule({ wasmBinary: wasm });
+  assert.equal(module._senjo_occt_relink_probe(), 0x534a4f31);
+  console.log('Verified the OCCT relink probe from the WASM embedded in the HTML');
+}
 console.log(`Verified inline HTML, JavaScript, geometry worker, CSS and WASM (${sha256(html)})`);

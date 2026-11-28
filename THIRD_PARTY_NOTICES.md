@@ -1,15 +1,15 @@
 # 第三者ライセンス
 
-線上測点メーカーは CAD データの読込と形状計算に **Open CASCADE Technology (OCCT)** を使用しています。自作部分の公開ライセンスは選定中です。
+線上測点メーカーは CAD データの読込と形状計算に **Open CASCADE Technology (OCCT)** を使用しています。自作部分のMITライセンスの適用範囲は [README](README.md#ライセンス) に記載しています。
 
 | コンポーネント | バージョン・条件 |
 | --- | --- |
 | Open CASCADE Technology | 8.0.1。 [GNU LGPL 2.1](licenses/LICENSE_LGPL_21.txt) と [Open CASCADE 例外文](licenses/OCCT_LGPL_EXCEPTION.txt) |
 | occt-wasm | 5.18.3。上流のラッパーは MIT または Apache-2.0。このアプリで組み込むラッパーには [MIT](licenses/occt-wasm-MIT.txt) を適用 |
+| RapidJSON 1.1.0 | [上流の通知](licenses/RapidJSON.txt)。ビルドのためヘッダーを修正 |
+| Emscripten 5.0.3 | [Emscripten](licenses/Emscripten.txt)、[musl](licenses/musl.txt)、[libc++](licenses/libcxx.txt)、[libc++abi](licenses/libcxxabi.txt)、[libunwind](licenses/libunwind.txt)、[compiler-rt](licenses/compiler-rt.txt)、[LLVM libc](licenses/llvm-libc.txt)、[mimalloc](licenses/mimalloc.txt) の通知を収録 |
 
-IGES対応の変更はラッパー、Emscriptenバインディング、リンク対象に加えています。`TKDEIGES` を含む OCCT の静的アーカイブをラッパーとリンクし、ローダーと WASM を HTML に埋め込みます。 [固定ソースと変更内容](scripts/occt-iges/README.md)
-
-上流のビルダー定義は Emscripten 5.0.3 と RapidJSON 1.1.0 を指定し、RapidJSON のヘッダーに修正を加えています。再配布に使うビルドでは、これらの依存が出力に含まれる範囲と対応する通知も確認します。 [Emscripten のライセンス](https://github.com/emscripten-core/emscripten/blob/5.0.3/LICENSE) · [RapidJSON のライセンス](https://github.com/Tencent/rapidjson/blob/f54b0e47a08782a6131cc3d60f94d038fa6e0a51/license.txt)
+IGES対応の変更はラッパー、Emscriptenバインディング、リンク対象に加えています。`TKDEIGES` を含む OCCT の静的アーカイブをラッパーとリンクし、ローダーと WASM を HTML に埋め込みます。 [固定ソースと変更内容](scripts/occt-iges/README.md) 検証用の診断パッチを適用したOCCTファイルは、変更日を記載し、OCCTと同じライセンスで扱います。
 
 ## 生成HTMLの配布を準備する場合
 

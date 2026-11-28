@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-import { outputFile } from './package-html.mjs';
+import { developerCreditUrl, licenseFiles, outputFile } from './package-html.mjs';
 import { createStepLoadFixture, loadFixtureLines } from './step-load-fixture.mjs';
 import { readPointCsv } from '../src/point-csv.js';
 
@@ -173,6 +173,7 @@ try {
   assert.deepEqual(requests.filter(url => url !== outputFile.href && !workerUrls.has(url)), [], 'Unexpected browser request');
   assert.deepEqual(await page.evaluate(() => window.cspViolations), [], 'Content security policy violation');
   assert.deepEqual(errors, [], 'Unhandled browser error');
+  await checkDeveloperLink(browser);
   console.log(`Offline browser smoke test passed (${fixtures.length} STEP fixtures, large STEP cancellation and retry, CSV editing, project restore, IGES workflow, licenses and developer credit)`);
 } finally {
   await browser.close();
@@ -180,12 +181,38 @@ try {
 
 async function checkDeveloperCredit(page) {
   const credit = page.locator('.developer-credit');
-  assert.equal(await credit.textContent(), 'Developed by ヨシ！システム');
+  const link = credit.getByRole('link', { name: 'ヨシ！システム', exact: true });
+  const logo = link.getByRole('img', { name: 'ヨシ！システム', exact: true });
+  assert.equal(await credit.evaluate(node => node.previousElementSibling.id), 'license-notice');
+  assert.equal(await credit.locator('.developer-credit-label').textContent(), 'Developed by');
+  assert.equal((await link.textContent()).trim(), '', 'Only the logo is linked');
+  assert.equal(await logo.evaluate(async image => {
+    await image.decode();
+    return image.naturalWidth;
+  }), 480, 'Developer logo is visible offline');
+
   const viewport = page.viewportSize();
   await page.setViewportSize({ width: 320, height: viewport.height });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
-  assert(await credit.isVisible());
+  assert((await logo.boundingBox()).width > 0);
   await page.setViewportSize(viewport);
+}
+
+async function checkDeveloperLink(browser) {
+  const context = await browser.newContext();
+  try {
+    await context.route(developerCreditUrl, route => route.fulfill({ body: 'Developer link destination' }));
+    const page = await context.newPage();
+    await page.goto(outputFile.href);
+    const opened = context.waitForEvent('page');
+    await page.getByRole('img', { name: 'ヨシ！システム', exact: true }).click();
+    const popup = await opened;
+    await popup.waitForURL(developerCreditUrl);
+    assert.equal(await popup.locator('body').textContent(), 'Developer link destination');
+    assert.equal(page.url(), outputFile.href);
+  } finally {
+    await context.close();
+  }
 }
 
 async function checkIgesWorkflow(page, input, checkFixture) {
@@ -616,8 +643,9 @@ async function checkLicenses(page) {
   assert.match(await summary.textContent(), /Open CASCADE Technology.*LGPL 2\.1/);
   await summary.click();
   assert(await text.first().isVisible());
-  for (const [index, filename] of ['occt-wasm-MIT.txt', 'LICENSE_LGPL_21.txt', 'OCCT_LGPL_EXCEPTION.txt'].entries()) {
-    const source = await readFile(new URL(`../licenses/${filename}`, import.meta.url), 'utf8');
+  assert.equal(await text.count(), licenseFiles.length);
+  for (const [index, [, filename]] of licenseFiles.entries()) {
+    const source = await readFile(new URL(`../${filename}`, import.meta.url), 'utf8');
     assert.equal((await text.nth(index).textContent()).trim(), source.replace(/\r\n/g, '\n').trim());
   }
   await notice.locator('summary').click();

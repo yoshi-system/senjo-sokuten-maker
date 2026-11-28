@@ -2,12 +2,14 @@
 
 線上測点メーカーは、STEPとIGESのモデルの線上に3D測定点を作成するオフラインHTMLソフトです。
 
+開発元はヨシ！システムです。 [ヨシ！システム](https://childsdaysmemory.com/yoshisystem)
+
 ## 開発とビルド
 
-Node.js 22以降とnpmを使用します。CADカーネルは `occt-wasm` 5.18.3（Open CASCADE Technology 8.0.1）を基に、IGES読込を追加した構成です。初回はDockerが利用できる環境でカーネルを生成します。 [カーネルのビルド手順](scripts/occt-iges/README.md)
+Node.js 22以降とnpmを使用します。CADカーネルは `occt-wasm` 5.18.3（Open CASCADE Technology 8.0.1）を基に、IGES読込を追加した構成です。初回は固定ソースからカーネルを生成します。 [カーネルのビルド手順](scripts/occt-iges/README.md)
 
 ```sh
-sh scripts/occt-iges/build.sh
+sh scripts/occt-iges/build-from-source.sh ../upstream ../occt-build-work
 npm ci
 npm run check
 ```
@@ -91,6 +93,6 @@ Windowsで生成HTMLを直接開き、合成STEP・IGESの読込、3Dプレビ�
 
 ## ライセンス
 
-自作部分の公開ライセンスは選定中です。
+公開版の自作コード・資料・合成サンプルには [MIT License](LICENSE) を適用します。ヨシ！システムのロゴを再利用する場合は権利者の許可が必要です。
 
 このアプリケーションは Open CASCADE Technology を使用しています。第三者コードの条件は [第三者ライセンス](THIRD_PARTY_NOTICES.md) と、生成HTMLのライセンス欄をご覧ください。

@@ -1,0 +1,13 @@
+--- a/src/FoundationClasses/TKernel/Standard/Standard.cxx
++++ b/src/FoundationClasses/TKernel/Standard/Standard.cxx
+@@ -510,3 +510,10 @@
+   #endif
+ #endif
+ }
++
++// 2026-11-29 Senjo Sokuten Maker relink test: a diagnostic export only.
++// This modification is distributed under the same terms as this source file.
++extern "C" int senjo_occt_relink_probe()
++{
++  return 0x534A4F31;
++}

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { build, transform } from 'esbuild';
 import {
-  contentSecurityPolicy, occtLoaderSha256, outputFile, sha256, wasmSha256,
+  contentSecurityPolicy, developerCreditUrl, licenseFiles, occtLoaderSha256, outputFile, readDeveloperLogoDataUrl, sha256, wasmSha256,
 } from './package-html.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -64,10 +64,11 @@ const bundleOptions = {
   write: false,
 };
 
-const [template, css, compressedWasm, app, worker] = await Promise.all([
+const [template, css, compressedWasm, developerLogo, app, worker] = await Promise.all([
   readFile(new URL('../src/index.html', import.meta.url), 'utf8'),
   readFile(new URL('../src/app.css', import.meta.url), 'utf8'),
   readFile(new URL('occt-wasm.wasm.gz', kernel)),
+  readDeveloperLogoDataUrl(),
   build({ ...bundleOptions, entryPoints: ['src/main.js'] }),
   build({ ...bundleOptions, format: 'iife', entryPoints: ['src/geometry-worker.js'], plugins: [offlineOcctLoader] }),
 ]);
@@ -84,13 +85,8 @@ function inlineScript(bundle) {
 
 const script = inlineScript(app);
 const style = css.replace(/\r\n/g, '\n');
-const licenseFiles = [
-  ['occt-wasm JavaScript ラッパー／MIT', 'occt-wasm-MIT.txt'],
-  ['Open CASCADE Technology／GNU LGPL 2.1', 'LICENSE_LGPL_21.txt'],
-  ['Open CASCADE 例外文', 'OCCT_LGPL_EXCEPTION.txt'],
-];
 const licenses = await Promise.all(licenseFiles.map(async ([title, filename]) => {
-  const source = await readFile(new URL(`../licenses/${filename}`, import.meta.url), 'utf8');
+  const source = await readFile(new URL(`../${filename}`, import.meta.url), 'utf8');
   const escaped = source.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   return `<h3>${title}</h3><pre>${escaped}</pre>`;
 }));
@@ -99,11 +95,13 @@ const replacements = {
   SCRIPT: script,
   GEOMETRY_WORKER: inlineScript(worker),
   LICENSES: licenses.join('\n'),
+  DEVELOPER_CREDIT_URL: developerCreditUrl,
+  DEVELOPER_LOGO: developerLogo,
   STYLE: style,
   WASM: wasm.toString('base64'),
 };
 const html = template.replace(/\r\n/g, '\n')
-  .replace(/\{\{(CSP|SCRIPT|GEOMETRY_WORKER|LICENSES|STYLE|WASM)\}\}/g, (_, key) => replacements[key]);
+  .replace(/\{\{(CSP|SCRIPT|GEOMETRY_WORKER|LICENSES|DEVELOPER_CREDIT_URL|DEVELOPER_LOGO|STYLE|WASM)\}\}/g, (_, key) => replacements[key]);
 
 const outputDirectory = new URL('./', outputFile);
 await mkdir(outputDirectory, { recursive: true });

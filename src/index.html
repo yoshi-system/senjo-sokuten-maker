@@ -199,11 +199,16 @@
     </section>
     <details class="license-notice" id="license-notice">
       <summary>Open CASCADE Technology を使用しています（GNU LGPL 2.1・例外文）</summary>
-      <h2>同梱ライブラリ</h2>
+      <h2>ソフトウェアと同梱ライブラリ</h2>
       <p>occt-wasm 5.18.3のJavaScriptラッパーはMITライセンスです。Open CASCADE Technology 8.0.1のWASMはGNU LGPL 2.1とOpen CASCADEの例外文に従います。WASMにはIGES読込を追加したラッパーがリンクされています。</p>
       {{LICENSES}}
     </details>
-    <p class="developer-credit">Developed by ヨシ！システム</p>
+    <div class="developer-credit">
+      <span class="developer-credit-label">Developed by</span>
+      <a class="developer-credit-link" href="{{DEVELOPER_CREDIT_URL}}" target="_blank" rel="noopener noreferrer" title="ヨシ！システム">
+        <img src="{{DEVELOPER_LOGO}}" width="480" height="160" alt="ヨシ！システム">
+      </a>
+    </div>
   </main>
   <script id="occt-wasm" type="application/octet-stream">{{WASM}}</script>
   <script id="geometry-worker-source" type="text/plain">{{GEOMETRY_WORKER}}</script>
