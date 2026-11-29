@@ -1,9 +1,10 @@
 import { readFile } from 'node:fs/promises';
+import { decodeUtf8 } from '../src/decode-utf8.js';
 import { readPointCsv } from '../src/point-csv.js';
 import { decimalRoundoffMm, placementToleranceMm } from './placement-accuracy.mjs';
 
 async function pointsByName(filename) {
-  const text = new TextDecoder('utf-8', { fatal: true }).decode(await readFile(filename));
+  const text = decodeUtf8(await readFile(filename), `${filename} をUTF-8のCSVとして読み取れません。`);
   const byName = new Map();
   for (const point of readPointCsv(text)) {
     if (point.reason) throw new Error(`${filename} ${point.line}行目。${point.reason}`);

@@ -1,5 +1,6 @@
 import { OcctKernel } from 'occt-wasm';
 import { assembleCadModel, readModelEdges } from './cad-edges.js';
+import { decodeUtf8 } from './decode-utf8.js';
 import { readStepMetadata } from './step-metadata.js';
 import { matchStepDirections } from './step-directions.js';
 
@@ -9,12 +10,7 @@ export function createStepKernel(wasm) {
 
 export function readStepModel(kernel, bytes, onStage) {
   onStage?.('metadata');
-  let text;
-  try {
-    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  } catch {
-    throw new Error('STEPの文字コードを読み取れません。');
-  }
+  const text = decodeUtf8(bytes, 'STEPの文字コードを読み取れません。');
   const metadata = readStepMetadata(text);
   const mark = kernel.checkpoint();
   try {
