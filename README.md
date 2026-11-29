@@ -11,7 +11,10 @@
 [GitHub Releases](https://github.com/yoshi-system/senjo-sokuten-maker/releases) から `senjo-sokuten-maker.html` をダウンロードし、EdgeまたはChromeなどの最新のChromium系ブラウザーで直接開きます。Webサーバーとインターネット接続は不要です。利用前にRelease記載のSHA-256とファイルのハッシュを照合してください。
 
 ```sh
-# macOS・Linux
+# macOS
+shasum -a 256 senjo-sokuten-maker.html
+
+# Linux
 sha256sum senjo-sokuten-maker.html
 ```
 

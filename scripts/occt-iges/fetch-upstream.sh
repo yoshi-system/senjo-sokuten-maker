@@ -28,8 +28,8 @@ fetch_revision() {
         git_repo remote add origin "$url"
     fi
     if [ "$name" != occt ] || [ "${SENJO_OCCT_RELINK_PROBE:-0}" != 1 ]; then
-        if ! git_repo diff --quiet 2>/dev/null || ! git_repo diff --cached --quiet 2>/dev/null; then
-            echo "$directory has uncommitted changes; use a clean checkout." >&2
+        if [ -n "$(git_repo status --porcelain 2>/dev/null)" ]; then
+            echo "$directory has uncommitted or untracked changes; use a clean checkout." >&2
             exit 1
         fi
     fi

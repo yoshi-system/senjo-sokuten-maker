@@ -46,15 +46,20 @@ cleanup() {
     status=$?
     trap - EXIT INT TERM
     set +e
-    patch_applied=0
+    patch_state=unknown
     if occt_git apply --reverse --check /src/repo/scripts/occt-iges/relink-probe.patch >/dev/null 2>&1; then
-        patch_applied=1
+        patch_state=applied
+    elif occt_git apply --check /src/repo/scripts/occt-iges/relink-probe.patch >/dev/null 2>&1; then
+        patch_state=clean
     fi
-    if [ "$patch_applied" = 1 ]; then
+    if [ "$patch_state" = applied ]; then
         if ! occt_git apply --reverse /src/repo/scripts/occt-iges/relink-probe.patch; then
             echo "Could not revert the relink probe patch in $upstream/occt." >&2
             status=1
         fi
+    elif [ "$patch_state" = unknown ]; then
+        echo "Could not determine whether the relink probe patch is applied in $upstream/occt." >&2
+        status=1
     fi
     if ! docker run --rm \
         -v "$repo_dir:/src/repo" \
