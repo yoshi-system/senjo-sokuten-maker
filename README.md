@@ -4,7 +4,7 @@
 
 線上測点メーカーは、STEPとIGESのモデルの線上に3D測定点を作成するオフラインHTMLソフトです。
 
-開発元はヨシ！システムです。 [ヨシ！システム](https://childsdaysmemory.com/yoshisystem)
+開発元はヨシ！システムです。 [ヨシ！システム](https://yoshi-system.childsdaysmemory.com)
 
 ## 使い方
 

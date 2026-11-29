@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
 export const outputFile = new URL('../dist/senjo-sokuten-maker.html', import.meta.url);
-export const developerCreditUrl = 'https://childsdaysmemory.com/yoshisystem';
+export const developerCreditUrl = 'https://yoshi-system.childsdaysmemory.com';
 
 export const licenseFiles = [
   ['線上測点メーカー 自作部分／MIT', 'LICENSE'],
