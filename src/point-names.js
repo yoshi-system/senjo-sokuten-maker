@@ -2,6 +2,23 @@ export function hasSpreadsheetFormulaRisk(name) {
   return ['=', '+', '-', '@'].includes(String(name ?? '').trimStart().at(0));
 }
 
+// P%04d 形式の点名を、予約名と重複しないように連番で採番する。
+// 返す関数の `serial()` で採番位置を読み取り、呼び出し側が永続化できる。
+export function createNameGenerator(reserved, startSerial = 1) {
+  let serial = startSerial;
+  function generateName() {
+    let name;
+    do {
+      if (serial >= Number.MAX_SAFE_INTEGER) throw new Error('点名の連番が扱える範囲を超えています。');
+      name = `P${String(serial++).padStart(4, '0')}`;
+    } while (reserved.has(name));
+    reserved.add(name);
+    return name;
+  }
+  generateName.serial = () => serial;
+  return generateName;
+}
+
 export function markDuplicateNames(entries, controls, warning) {
   const counts = new Map();
   for (const { point } of entries) counts.set(point.name, (counts.get(point.name) ?? 0) + 1);

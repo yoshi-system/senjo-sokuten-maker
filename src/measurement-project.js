@@ -1,3 +1,4 @@
+import { createNameGenerator } from './point-names.js';
 import { defaultPlacement } from './point-placement.js';
 
 export function createMeasurementProject(calculatePlacement) {
@@ -54,16 +55,7 @@ export function createMeasurementProject(calculatePlacement) {
     for (const entry of lines.values()) {
       for (const point of entry.result?.points ?? []) reserved.add(point.name);
     }
-    let serial = nextSerial;
-    function generateName() {
-      let name;
-      do {
-        if (serial >= Number.MAX_SAFE_INTEGER) throw new Error('点名の連番が扱える範囲を超えています。');
-        name = `P${String(serial++).padStart(4, '0')}`;
-      } while (reserved.has(name));
-      reserved.add(name);
-      return name;
-    }
+    const generateName = createNameGenerator(reserved, nextSerial);
 
     for (const { entry, result } of prepared) {
       if (result) assignNames(result, entry.result?.points ?? [], generateName);
@@ -72,7 +64,7 @@ export function createMeasurementProject(calculatePlacement) {
       entry.error = error ? { key, message: error } : null;
       if (result) entry.result = result;
     }
-    nextSerial = serial;
+    nextSerial = generateName.serial();
     return true;
   }
 

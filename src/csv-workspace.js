@@ -1,7 +1,7 @@
 import { formatCoordinate } from './format-coordinate.js';
 import { downloadLocalFile } from './local-download.js';
 import { encodePointCsv, parsePointPosition, readPointCsv } from './point-csv.js';
-import { markDuplicateNames } from './point-names.js';
+import { createNameGenerator, markDuplicateNames } from './point-names.js';
 import { validatePoint } from './point-validation.js';
 
 export function createCsvWorkspace(container, { getCalculatedLines, onPointsChange, onFocusPoint }) {
@@ -313,11 +313,9 @@ export function createCsvWorkspace(container, { getCalculatedLines, onPointsChan
     }, ({ lineNumber, points }) => {
       const usedNames = new Set(entries.map(({ point }) => point.name));
       for (const group of getCalculatedLines()) for (const point of group.points) usedNames.add(point.name);
-      let serial = 1;
+      const generateName = createNameGenerator(usedNames);
       for (const point of points) {
-        let name;
-        do { name = `P${String(serial++).padStart(4, '0')}`; } while (usedNames.has(name));
-        appendGenerated({ ...point, name }, { source: '2点間', lineNumber });
+        appendGenerated({ ...point, name: generateName() }, { source: '2点間', lineNumber });
       }
       renderRows();
       if (!points.length) show('loaded', '指定したピッチでは2点間に追加できる点がありません。');
