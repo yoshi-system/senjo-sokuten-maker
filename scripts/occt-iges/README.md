@@ -13,7 +13,7 @@ OCCTの上流コミットは公式 `V8_0_1` の8コミット先です。[reader.
 
 ## Dockerでソースからビルド
 
-推奨方法です。Dockerとネットワーク接続を使います。ビルダーイメージは Emscripten 5.0.3 のdigestを固定し、Ninja 1.11.1-2を加えます。upstreamソースは [fetch-upstream.sh](fetch-upstream.sh) が固定リビジョンを取得して検証します。
+推奨方法です。Dockerとネットワーク接続を使います。ビルダーイメージは Emscripten 5.0.3 のdigestを固定し、イメージ同梱のMakeでビルドします。upstreamソースは [fetch-upstream.sh](fetch-upstream.sh) が固定リビジョンを取得して検証します。
 
 Windows PowerShell:
 
@@ -37,7 +37,7 @@ npm run test:iges
 
 ## Dockerを使わないビルド
 
-Git、Python 3、CMake、Ninja、Emscripten **5.0.3**、Node.js 22以降とnpmを使います。macOS・Linuxではアプリのルートで以下を実行します。[emsdk のセットアップ](https://emscripten.org/docs/getting_started/downloads.html)
+Git、Python 3、CMake、Make、Emscripten **5.0.3**、Node.js 22以降とnpmを使います。macOS・Linuxではアプリのルートで以下を実行します。[emsdk のセットアップ](https://emscripten.org/docs/getting_started/downloads.html)
 
 ```sh
 sh scripts/occt-iges/fetch-upstream.sh ../upstream
