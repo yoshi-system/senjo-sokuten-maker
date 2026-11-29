@@ -1,4 +1,4 @@
-import { createPointMatcher } from './point-validation.js';
+import { createPointMatcher, onLineToleranceMm } from './point-validation.js';
 
 export function findPointInterval(kernel, lines, anchors, toleranceMm) {
   const preferred = new Set(anchors.map(anchor => anchor.lineNumber));
@@ -20,7 +20,7 @@ function findAmong(kernel, lines, candidates, anchors, toleranceMm) {
     if (!line) continue;
     const matcher = createPointMatcher(kernel, [line]);
     const hits = anchors.map(({ position }) => matcher.match(position).inRange);
-    if (hits.some(hit => !hit || hit.distanceMm > Math.max(toleranceMm, 1e-9))) continue;
+    if (hits.some(hit => !hit || hit.distanceMm > Math.max(toleranceMm, onLineToleranceMm))) continue;
 
     const direction = Math.sign(line.direction.endParameter - line.direction.startParameter);
     const [startParameter, endParameter] = hits.map(hit => hit.parameter).sort((a, b) => direction * (a - b));
