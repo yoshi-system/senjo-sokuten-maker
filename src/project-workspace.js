@@ -1,4 +1,4 @@
-import { downloadLocalFile } from './local-download.js';
+import { baseName, downloadLocalFile } from './local-download.js';
 import { encodeProjectFile, prepareProjectRestore, readProjectFile } from './project-file.js';
 
 export function createProjectWorkspace(container, { capture, apply }) {
@@ -32,7 +32,7 @@ export function createProjectWorkspace(container, { capture, apply }) {
   save.addEventListener('click', () => {
     if (!current?.identity || request) return;
     try {
-      const filename = `${current.identity.name.replace(/\.[^.]+$/, '') || 'senjo'}.senjo-project.json`;
+      const filename = `${baseName(current.identity.name)}.senjo-project.json`;
       const payload = encodeProjectFile(current.identity, current.model.rows, capture());
       downloadLocalFile(payload, 'application/json;charset=utf-8', filename);
       show('saved', `${filename} を保存しました。`);

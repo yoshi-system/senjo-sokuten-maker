@@ -1,5 +1,5 @@
 import { formatCoordinate } from './format-coordinate.js';
-import { downloadLocalFile } from './local-download.js';
+import { baseName, downloadLocalFile } from './local-download.js';
 import { encodePointCsv } from './point-csv.js';
 import { markDuplicateNames } from './point-names.js';
 
@@ -252,7 +252,7 @@ export function createMeasurementWorkspace(container, onPointsChange) {
     setProject(nextProject, modelName = '') {
       cancelCalculation();
       project = nextProject;
-      filename = `${modelName.replace(/\.[^.]+$/, '') || 'senjo'}-points.csv`;
+      filename = `${baseName(modelName)}-points.csv`;
       selection = [];
       selectedSetting = null;
       page = 0;
