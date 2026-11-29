@@ -1,3 +1,5 @@
+import { samePoint } from './step-directions.js';
+
 const hashUpperBound = 0x7fffffff;
 
 export function readModelEdges(kernel, shape, unknownDirection = 'STEPから始点・終点の向きを確定できません。') {
@@ -99,8 +101,7 @@ function validSamples(samples, first, last) {
   if (!samples || samples.length < 6) return false;
   const head = samples.subarray(0, 3);
   const tail = samples.subarray(samples.length - 3);
-  const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= 0.001;
-  return (near(head, first) && near(tail, last)) || (near(head, last) && near(tail, first));
+  return (samePoint(head, first) && samePoint(tail, last)) || (samePoint(head, last) && samePoint(tail, first));
 }
 
 function sampleCurve(kernel, handle, first, last, segments) {
