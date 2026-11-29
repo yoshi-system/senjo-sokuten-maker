@@ -2,10 +2,12 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
 export const outputFile = new URL('../dist/senjo-sokuten-maker.html', import.meta.url);
-export const developerCreditUrl = 'https://childsdaysmemory.com/yoshisystem';
+export const developerCreditUrl = 'https://yoshi-system.childsdaysmemory.com';
 
 export const licenseFiles = [
   ['線上測点メーカー 自作部分／MIT', 'LICENSE'],
+  ['ヨシ！システム ロゴ', 'assets/README.md'],
+  ['第三者ライセンスと配布時の確認事項', 'THIRD_PARTY_NOTICES.md'],
   ['occt-wasm JavaScript ラッパー／MIT', 'licenses/occt-wasm-MIT.txt'],
   ['Open CASCADE Technology／GNU LGPL 2.1', 'licenses/LICENSE_LGPL_21.txt'],
   ['Open CASCADE 例外文', 'licenses/OCCT_LGPL_EXCEPTION.txt'],

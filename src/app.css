@@ -142,7 +142,8 @@ p.section-status { padding: 0.55rem 1rem; }
 .measurement-workspace td:last-child { min-width: 0; }
 .measurement-workspace .numeric-cell { text-align: right; font-variant-numeric: tabular-nums; }
 .point-name { min-width: 7.5rem; width: 100%; }
-.point-name[aria-invalid="true"] { border-color: #aa5733; background: #fff6e7; }
+.point-name[aria-invalid="true"],
+.point-name[data-spreadsheet-formula-risk="true"] { border-color: #aa5733; background: #fff6e7; }
 .duplicate-label { display: block; color: #814118; font-size: 0.74rem; }
 .point-pager { display: flex; align-items: center; justify-content: end; gap: 0.75rem; padding: 0.7rem 1rem; border-top: 1px solid var(--border); }
 #point-range, #line-range { color: var(--muted); font-size: 0.82rem; }

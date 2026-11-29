@@ -1,20 +1,45 @@
 # senjo-sokuten-maker
 
+[![Verify](https://github.com/yoshi-system/senjo-sokuten-maker/actions/workflows/verify.yml/badge.svg)](https://github.com/yoshi-system/senjo-sokuten-maker/actions/workflows/verify.yml)
+
 線上測点メーカーは、STEPとIGESのモデルの線上に3D測定点を作成するオフラインHTMLソフトです。
 線上に任意の数、任意のピッチで点をプロットし、.csvとして座標値を出力します。
 出力された座標値を用いることで非接触測定で得られたデータを毎回同じ位置で測定することができます。
 
-開発元はヨシ！システムです。 [ヨシ！システム](https://childsdaysmemory.com/yoshisystem)
+開発元はヨシ！システムです。 [ヨシ！システム](https://yoshi-system.childsdaysmemory.com)
+
+## 使い方
+
+[GitHub Releases](https://github.com/yoshi-system/senjo-sokuten-maker/releases) から `senjo-sokuten-maker.html` をダウンロードし、EdgeまたはChromeなどの最新のChromium系ブラウザーで直接開きます。Webサーバーとインターネット接続は不要です。利用前にRelease記載のSHA-256とファイルのハッシュを照合してください。
+
+```sh
+# macOS
+shasum -a 256 senjo-sokuten-maker.html
+
+# Linux
+sha256sum senjo-sokuten-maker.html
+```
+
+```powershell
+# Windows PowerShell
+Get-FileHash .\senjo-sokuten-maker.html -Algorithm SHA256
+```
+
+アプリケーション自体に利用状況の送信機能はありません。STEP、IGES、CSV、プロジェクトJSONはブラウザー内で処理します。プロジェクトJSONには元モデルのSHA-256、線ID、座標、点名が残るため、社外へ共有するときは内容を確認してください。
+
+正式な配布物の作成方法と公開設定は [公開とRelease手順](docs/release.md) に記載しています。
 
 ## 開発とビルド
 
-Node.js 22以降とnpmを使用します。CADカーネルは `occt-wasm` 5.18.3（Open CASCADE Technology 8.0.1）を基に、IGES読込を追加した構成です。初回は固定ソースからカーネルを生成します。 [カーネルのビルド手順](scripts/occt-iges/README.md)
+Node.js 22以降、npm、Dockerを使用します。CADカーネルは `occt-wasm` 5.18.3（Open CASCADE Technology 8.0.1）を基に、IGES読込を追加した構成です。初回は固定ソースからカーネルを生成します。 [カーネルのビルド手順](scripts/occt-iges/README.md)
 
 ```sh
-sh scripts/occt-iges/build-from-source.sh ../upstream ../occt-build-work
+sh scripts/occt-iges/build-with-docker.sh
 npm ci
 npm run check
 ```
+
+Windowsでは `scripts\occt-iges\build-with-docker.ps1` を使えます。Dockerを使わない場合の手順もカーネルのビルド手順に記載しています。
 
 `npm run check` は `dist/senjo-sokuten-maker.html` を生成し、画面とCAD処理ワーカーの両方について、外部リソース参照、JavaScriptのモジュール参照と通信API、CSP、同梱WASMのSHA-256を検査します。ビルドだけを行う場合は `npm run build`、生成済みHTMLの検査だけを行う場合は `npm run verify` を実行します。
 
@@ -49,6 +74,8 @@ STEP（`.step`、`.stp`）またはIGES（`.igs`、`.iges`）を選ぶと、現�
 計算後に「点CSVを保存」を押すと、選択中の線の計算結果を保存します。初期値はUTF-8のBOM付きです。BOMを受け付けないCAD向けには、「UTF-8 BOM付き」のチェックを外します。
 
 点レコードは `POINT`、0点の線は `LINE_SUMMARY` です。XYZと余り距離はmmで小数6桁です。0点の線は点名とXYZを空欄にして余り距離を残します。[Excel・CAD確認用のサンプルCSV](examples/csv/measurement-points.csv)
+
+点名が `=`、`+`、`-`、`@` で始まる場合、Excelなどの表計算ソフトはCSVの文字列を式や数値として扱う可能性があります。CAD側の点名を変えないよう、出力CSVの文字列は自動で変更せず、画面に警告を表示します。Excelで開くCSVでは、先頭がこれらの文字の点名を使わないでください。
 
 ### 点CSVを確認・修正して統合する
 
@@ -93,8 +120,14 @@ Windowsで生成HTMLを直接開き、合成STEP・IGESの読込、3Dプレビ�
 
 合成データで、STEP AP203・AP214・AP242とIGESの対応範囲を検証しています。組立配置やマッピングを含むSTEPは、診断を表示して読込を停止します。始終点の向きや幾何を確認できない個々の線は一覧で理由を示し、選択対象から外します。
 
+## セキュリティ
+
+脆弱性は公開Issueではなく [セキュリティ方針](SECURITY.md) にしたがって報告してください。
+
 ## ライセンス
 
-公開版の自作コード・資料・合成サンプルには [MIT License](LICENSE) を適用します。ヨシ！システムのロゴを再利用する場合は権利者の許可が必要です。
+公開版の自作コード・資料・合成サンプルには [MIT License](LICENSE) を適用します。著作権表記は `ヨシ！システム and Child's Days Memory` です。
 
-このアプリケーションは Open CASCADE Technology を使用しています。第三者コードの条件は [第三者ライセンス](THIRD_PARTY_NOTICES.md) と、生成HTMLのライセンス欄をご覧ください。
+`assets/yoshisystem-logo.webp` はMIT Licenseの対象外です。未改変の配布物への埋込み以外の利用条件は [ロゴの利用条件](assets/README.md) をご覧ください。
+
+このアプリケーションは Open CASCADE Technology を使用しています。第三者コードの条件は [第三者ライセンス](THIRD_PARTY_NOTICES.md) と、生成HTMLのライセンス欄をご覧ください。`package.json` の `private: true` はnpmパッケージとして公開しないための設定で、ソースリポジトリの公開範囲を制限するものではありません。

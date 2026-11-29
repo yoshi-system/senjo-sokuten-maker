@@ -1,0 +1,90 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  attestations: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Check the release version
+        if: github.event_name == 'push'
+        run: |
+          package_version=$(node -p "require('./package.json').version")
+          if [ "v$package_version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version $package_version." >&2
+            exit 1
+          fi
+      - name: Build the OCCT kernel from pinned source
+        run: sh scripts/occt-iges/build-with-docker.sh ./upstream ./occt-build-work 4
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run check
+      - name: Geometry and output regression
+        run: node --test scripts/test-step.mjs scripts/test-iges.mjs scripts/test-points.mjs scripts/test-point-csv.mjs scripts/test-project-file.mjs scripts/test-catia-compare.mjs
+      - name: Install Chromium
+        run: npx playwright-core install --with-deps chromium
+      - name: Offline Chromium
+        run: npm run test:browser
+      - name: Verify OCCT relinking
+        run: sh scripts/occt-iges/verify-relink.sh ./upstream ./occt-build-work 4
+      - name: Record the artifact digest
+        run: |
+          digest=$(sha256sum dist/senjo-sokuten-maker.html | cut -d ' ' -f 1)
+          bytes=$(stat -c %s dist/senjo-sokuten-maker.html)
+          {
+            echo "# senjo-sokuten-maker $GITHUB_REF_NAME"
+            echo
+            echo "- HTML: \`senjo-sokuten-maker.html\`"
+            echo "- SHA-256: \`$digest\`"
+            echo "- Size: $bytes bytes"
+            echo "- Commit: \`$GITHUB_SHA\`"
+            echo
+            echo "OCCT 8.0.1 (09983262f098f05ffe1e77e126f13ea3cbc173e8)、occt-wasm 5.18.3 (3c2c862be55db0dbb6cc157296f1018418ed31b2)、RapidJSON 1.1.0 (f54b0e47a08782a6131cc3d60f94d038fa6e0a51)、Emscripten 5.0.3 の固定リビジョンからコンテナで再構築し、オフライン回帰と再リンク検証を通過した生成物です。ビルダーのベースイメージは \`emscripten/emsdk:5.0.3@sha256:7b5d14203bb4ef20da6f5b71b90c8f37ec09c2776d342efff3bc989ebf1aa873\` です。"
+            echo
+            echo "再構築方法と第三者ライセンスはリポジトリの \`scripts/occt-iges/README.md\` と \`THIRD_PARTY_NOTICES.md\` を参照してください。build provenanceは <https://github.com/yoshi-system/senjo-sokuten-maker/attestations> に記録されます。"
+          } > dist/release-notes.md
+          printf '%s  senjo-sokuten-maker.html\n' "$digest" > dist/senjo-sokuten-maker.html.sha256
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+        id: artifact
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/senjo-sokuten-maker.html
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: senjo-sokuten-maker-html
+          path: |
+            dist/senjo-sokuten-maker.html
+            dist/senjo-sokuten-maker.html.sha256
+            dist/release-notes.md
+          if-no-files-found: error
+          retention-days: 90
+      - name: Publish the GitHub release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --notes-file dist/release-notes.md
+            gh release upload "$GITHUB_REF_NAME" dist/senjo-sokuten-maker.html dist/senjo-sokuten-maker.html.sha256 dist/release-notes.md --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/senjo-sokuten-maker.html dist/senjo-sokuten-maker.html.sha256 dist/release-notes.md --notes-file dist/release-notes.md --verify-tag
+          fi

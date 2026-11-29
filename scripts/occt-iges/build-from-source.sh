@@ -34,14 +34,14 @@ fi
 rapidjson_patch="$repo_dir/scripts/occt-iges/rapidjson.patch"
 (
     cd "$thirdparty/rapidjson"
-    if ! git apply --reverse --check "$rapidjson_patch"; then
+    if ! git apply --reverse --check "$rapidjson_patch" 2>/dev/null; then
         git apply "$rapidjson_patch"
     fi
 )
 
-occt_build="$build_dir/occt-build"
+occt_build="$build_dir/occt-build-make"
 flags='-fwasm-exceptions -O3 -msimd128 -DIGNORE_NO_ATOMICS=1 -DOCCT_NO_PLUGINS'
-emcmake cmake -S "$source_dir/occt" -B "$occt_build" -G Ninja \
+emcmake cmake -S "$source_dir/occt" -B "$occt_build" -G "Unix Makefiles" \
     -DCMAKE_BUILD_TYPE=Release \
     -DBUILD_MODULE_FoundationClasses=ON \
     -DBUILD_MODULE_ModelingData=ON \

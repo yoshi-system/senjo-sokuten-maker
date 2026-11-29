@@ -1,7 +1,13 @@
 {
   "name": "senjo-sokuten-maker",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
+  "license": "MIT",
+  "author": "ヨシ！システム and Child's Days Memory",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yoshi-system/senjo-sokuten-maker.git"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"

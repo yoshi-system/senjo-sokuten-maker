@@ -9,7 +9,7 @@
 | RapidJSON 1.1.0 | [上流の通知](licenses/RapidJSON.txt)。ビルドのためヘッダーを修正 |
 | Emscripten 5.0.3 | [Emscripten](licenses/Emscripten.txt)、[musl](licenses/musl.txt)、[libc++](licenses/libcxx.txt)、[libc++abi](licenses/libcxxabi.txt)、[libunwind](licenses/libunwind.txt)、[compiler-rt](licenses/compiler-rt.txt)、[LLVM libc](licenses/llvm-libc.txt)、[mimalloc](licenses/mimalloc.txt) の通知を収録 |
 
-IGES対応の変更はラッパー、Emscriptenバインディング、リンク対象に加えています。`TKDEIGES` を含む OCCT の静的アーカイブをラッパーとリンクし、ローダーと WASM を HTML に埋め込みます。 [固定ソースと変更内容](scripts/occt-iges/README.md) 検証用の診断パッチを適用したOCCTファイルは、変更日を記載し、OCCTと同じライセンスで扱います。
+IGES対応の変更はラッパー、Emscriptenバインディング、リンク対象に加えています。`TKDEIGES` を含む OCCT の静的アーカイブをラッパーとリンクし、ローダーと WASM を HTML に埋め込みます。対応するアプリ側のソース、固定ソースのリビジョン、変更内容、コンパイルと再リンクの手順は <https://github.com/yoshi-system/senjo-sokuten-maker> の `scripts/occt-iges/README.md` にあります。検証用の診断パッチを適用したOCCTファイルは、変更日を記載し、OCCTと同じライセンスで扱います。
 
 ## 生成HTMLの配布を準備する場合
 
