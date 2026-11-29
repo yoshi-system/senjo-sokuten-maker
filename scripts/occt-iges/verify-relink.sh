@@ -29,6 +29,9 @@ if [ ! -d "$vendor_dir" ] || [ ! -f "$html_file" ]; then
     echo "Build the normal kernel and HTML before running the relink probe." >&2
     exit 2
 fi
+
+sh "$repo_dir/scripts/occt-iges/ensure-builder-image.sh"
+
 if occt_git apply --reverse --check /src/repo/scripts/occt-iges/relink-probe.patch 2>/dev/null; then
     echo "The relink probe patch is already applied; revert it before running this check." >&2
     exit 2
@@ -38,13 +41,16 @@ backup=$(mktemp -d)
 mkdir -p "$backup/vendor" "$backup/dist"
 cp -R "$vendor_dir" "$backup/vendor/"
 cp "$html_file" "$backup/dist/"
-probe_applied=0
 
 cleanup() {
     status=$?
-    trap - EXIT
+    trap - EXIT INT TERM
     set +e
-    if [ "$probe_applied" = 1 ]; then
+    patch_applied=0
+    if occt_git apply --reverse --check /src/repo/scripts/occt-iges/relink-probe.patch >/dev/null 2>&1; then
+        patch_applied=1
+    fi
+    if [ "$patch_applied" = 1 ]; then
         if ! occt_git apply --reverse /src/repo/scripts/occt-iges/relink-probe.patch; then
             echo "Could not revert the relink probe patch in $upstream/occt." >&2
             status=1
@@ -68,10 +74,13 @@ cleanup() {
     rm -rf "$backup"
     exit "$status"
 }
+handle_int() { exit 130; }
+handle_term() { exit 143; }
+trap handle_int INT
+trap handle_term TERM
 trap cleanup EXIT
 
 occt_git apply /src/repo/scripts/occt-iges/relink-probe.patch
-probe_applied=1
 SENJO_OCCT_RELINK_PROBE=1 sh "$repo_dir/scripts/occt-iges/build-with-docker.sh" "$upstream" "$build_dir" "$jobs"
 (
     cd "$repo_dir"

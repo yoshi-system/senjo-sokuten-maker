@@ -27,9 +27,7 @@ case "$build_dir" in
         ;;
 esac
 
-if [ -z "${SENJO_OCCT_BUILD_IMAGE:-}" ]; then
-    docker build -q -t "$image" -f "$repo_dir/scripts/occt-iges/Dockerfile" "$repo_dir/scripts/occt-iges" >/dev/null
-fi
+sh "$repo_dir/scripts/occt-iges/ensure-builder-image.sh"
 
 docker run --rm \
     -v "$repo_dir:/src/repo" \
