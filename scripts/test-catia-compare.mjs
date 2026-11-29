@@ -57,3 +57,9 @@ test('CATIA comparison rejects duplicate names and empty references', async () =
   assert.equal(empty.status, 2);
   assert.match(empty.stderr, /比較する測点がありません/);
 });
+
+test('CATIA comparison rejects non-UTF-8 CSV', async () => {
+  const result = await compare(Buffer.from([0x50, 0x31, 0xff, 0x0a]), `${header}P1,0,0,0\n`);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /UTF-8のCSVとして読み取れません/);
+});

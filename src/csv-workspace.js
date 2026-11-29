@@ -1,3 +1,4 @@
+import { decodeUtf8 } from './decode-utf8.js';
 import { formatCoordinate } from './format-coordinate.js';
 import { downloadLocalFile } from './local-download.js';
 import { encodePointCsv, parsePointPosition, readPointCsv } from './point-csv.js';
@@ -254,14 +255,9 @@ export function createCsvWorkspace(container, { getCalculatedLines, onPointsChan
     if (!file) return;
     const previous = csvName ? `表示中のCSVは ${csvName} です。` : '';
     runJob(`${file.name} を読み込み、対象線との距離を確認しています…`, 'CSVを読み込めませんでした。', async (active, signal) => {
-      let text;
       const bytes = await file.arrayBuffer();
       signal.throwIfAborted();
-      try {
-        text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-      } catch {
-        throw new Error(`UTF-8のCSVを選択してください。${previous}`);
-      }
+      const text = decodeUtf8(bytes, `UTF-8のCSVを選択してください。${previous}`);
       try {
         const points = readPointCsv(text);
         const matches = await active.matchPositions(points.map(point => point.position), {

@@ -1,3 +1,4 @@
+import { decodeUtf8 } from './decode-utf8.js';
 import { downloadLocalFile } from './local-download.js';
 import { encodeProjectFile, prepareProjectRestore, readProjectFile } from './project-file.js';
 
@@ -53,12 +54,7 @@ export function createProjectWorkspace(container, { capture, apply }) {
     try {
       const bytes = await file.arrayBuffer();
       if (!isCurrent()) return;
-      let text;
-      try {
-        text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-      } catch {
-        throw new Error('UTF-8のプロジェクトファイルを選択してください。');
-      }
+      const text = decodeUtf8(bytes, 'UTF-8のプロジェクトファイルを選択してください。');
       const data = readProjectFile(text);
       const { rows, calculatePlacement } = active.model;
       const restored = await prepareProjectRestore(data, active.identity, rows, calculatePlacement, isCurrent, reading.signal);
