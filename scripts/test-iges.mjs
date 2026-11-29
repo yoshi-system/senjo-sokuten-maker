@@ -5,6 +5,7 @@ import { readIgesModel } from '../src/iges-kernel.js';
 import { createArcLengthCurve } from '../src/arc-length.js';
 import { defaultPlacement, planPlacement } from '../src/point-placement.js';
 import { createTestKernel } from './test-kernel.mjs';
+import { placementToleranceMm } from './placement-accuracy.mjs';
 
 let kernel;
 let maxErrorMm = 0;
@@ -33,7 +34,7 @@ async function withModel(name, check) {
 
 function assertPoint(actual, expected) {
   const error = Math.hypot(...actual.map((value, axis) => value - expected[axis]));
-  assert(error <= 0.001, `${actual} differs from ${expected} by ${error} mm`);
+  assert(error <= placementToleranceMm, `${actual} differs from ${expected} by ${error} mm`);
   maxErrorMm = Math.max(maxErrorMm, error);
 }
 
@@ -75,13 +76,13 @@ test('IGES line, quarter arc and trimmed spline match analytic placement and rem
         assert(Math.abs(row.range.first - 0.2) < 1e-10);
         assert(Math.abs(row.range.last - 0.8) < 1e-10);
       }
-      assert(Math.abs(arc.lengthMm - length) <= 0.001, row.kind);
+      assert(Math.abs(arc.lengthMm - length) <= placementToleranceMm, row.kind);
       const counted = planPlacement(arc, { ...defaultPlacement, count: 5 });
       for (let i = 0; i < 5; i++) assertPoint(counted.pointAt(i).position, expected(length * i / 4));
       const pitched = planPlacement(arc, { mode: 'pitch', pitchMm: 7, includeStart: false, includeEnd: false });
       assert.equal(pitched.pointCount, Math.floor(length / 7));
       assert.equal(pitched.startRemainderMm, 7);
-      assert(Math.abs(pitched.endRemainderMm - (length % 7)) <= 0.001);
+      assert(Math.abs(pitched.endRemainderMm - (length % 7)) <= placementToleranceMm);
       for (let i = 0; i < pitched.pointCount; i++) assertPoint(pitched.pointAt(i).position, expected((i + 1) * 7));
     }
   });

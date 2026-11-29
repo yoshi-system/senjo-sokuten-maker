@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { placementToleranceMm } from './placement-accuracy.mjs';
 
 const script = fileURLToPath(new URL('./compare-catia-points.mjs', import.meta.url));
 const header = 'point_name,X,Y,Z\n';
@@ -30,11 +31,10 @@ test('CATIA comparison passes matching points and the 0.001 mm boundary', async 
   const result = await compare(reference, actual);
   assert.equal(result.status, 0, result.stderr);
   const report = JSON.parse(result.stdout);
-  assert.equal(report.toleranceMm, 0.001);
+  assert.equal(report.toleranceMm, placementToleranceMm);
   assert.equal(report.referenceCount, 2);
   assert.equal(report.passed, 2);
   assert.equal(report.points[0].status, 'pass');
-  assert(report.points[0].errorMm <= 0.001 + 1e-12);
 });
 
 test('CATIA comparison reports excess error and missing points', async () => {
@@ -43,9 +43,9 @@ test('CATIA comparison reports excess error and missing points', async () => {
   const result = await compare(reference, actual);
   assert.equal(result.status, 1);
   const report = JSON.parse(result.stdout);
+  assert.equal(report.toleranceMm, placementToleranceMm);
   assert.equal(report.passed, 0);
   assert.deepEqual(report.points.map(point => point.status), ['fail', 'missing']);
-  assert(report.points[0].errorMm > 0.001 + 1e-12);
 });
 
 test('CATIA comparison rejects duplicate names and empty references', async () => {

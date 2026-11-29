@@ -7,9 +7,9 @@ import { createPlacementCalculator } from '../src/placement-calculator.js';
 import { defaultPlacement, planPlacement } from '../src/point-placement.js';
 import { findPointInterval } from '../src/point-interval.js';
 import { readStepModel } from '../src/step-kernel.js';
+import { placementToleranceMm as toleranceMm } from './placement-accuracy.mjs';
 import { createTestKernel } from './test-kernel.mjs';
 
-const toleranceMm = 0.001;
 let kernel;
 let maxPositionError = 0;
 let maxLengthError = 0;

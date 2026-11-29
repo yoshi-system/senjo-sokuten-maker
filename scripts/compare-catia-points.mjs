@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { readPointCsv } from '../src/point-csv.js';
-
-const toleranceMm = 0.001;
+import { decimalRoundoffMm, placementToleranceMm } from './placement-accuracy.mjs';
 
 async function pointsByName(filename) {
   const text = new TextDecoder('utf-8', { fatal: true }).decode(await readFile(filename));
@@ -31,12 +30,11 @@ try {
       continue;
     }
     const errorMm = Math.hypot(...actualMm.map((value, axis) => value - expectedMm[axis]));
-    // Keep decimal roundoff at the 0.001 mm boundary below CSV precision.
-    const status = errorMm <= toleranceMm + 1e-12 ? 'pass' : 'fail';
+    const status = errorMm <= placementToleranceMm + decimalRoundoffMm ? 'pass' : 'fail';
     points.push({ name, expectedMm, actualMm, errorMm, status });
   }
   const passed = points.filter(point => point.status === 'pass').length;
-  console.log(JSON.stringify({ toleranceMm, referenceCount: reference.size, passed, points }, null, 2));
+  console.log(JSON.stringify({ toleranceMm: placementToleranceMm, referenceCount: reference.size, passed, points }, null, 2));
   process.exitCode = passed === reference.size ? 0 : 1;
 } catch (error) {
   console.error(error.message ?? error);
