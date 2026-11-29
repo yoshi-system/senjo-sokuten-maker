@@ -126,7 +126,7 @@ Windowsで生成HTMLを直接開き、合成STEP・IGESの読込、3Dプレビ�
 
 ## ライセンス
 
-公開版の自作コード・資料・合成サンプルには [MIT License](LICENSE) を適用します。著作権表記は `ヨシ！システム and Child's Days Memory` です。
+公開版の自作コード・資料・合成サンプルには [MIT License](LICENSE) を適用します。著作権表記は `ヨシ！システム` です。
 
 `assets/yoshisystem-logo.webp` はMIT Licenseの対象外です。未改変の配布物への埋込み以外の利用条件は [ロゴの利用条件](assets/README.md) をご覧ください。
 
