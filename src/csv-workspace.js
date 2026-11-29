@@ -1,5 +1,5 @@
 import { formatCoordinate } from './format-coordinate.js';
-import { downloadLocalFile } from './local-download.js';
+import { baseName, downloadLocalFile } from './local-download.js';
 import { encodePointCsv, parsePointPosition, readPointCsv } from './point-csv.js';
 import { markDuplicateNames } from './point-names.js';
 import { validatePoint } from './point-validation.js';
@@ -329,7 +329,7 @@ export function createCsvWorkspace(container, { getCalculatedLines, onPointsChan
   download.addEventListener('click', () => {
     if (!validLines.length || request) return;
     const suffix = entries.some(entry => entry.source) ? 'merged-points' : 'valid-points';
-    const filename = `${modelName.replace(/\.[^.]+$/, '') || 'senjo'}-${suffix}.csv`;
+    const filename = `${baseName(modelName)}-${suffix}.csv`;
     downloadLocalFile(encodePointCsv(validLines, { bom: bom.checked }), 'text/csv;charset=utf-8', filename);
   });
 

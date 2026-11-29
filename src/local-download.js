@@ -12,3 +12,7 @@ export function downloadLocalFile(contents, type, filename) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 }
+
+export function baseName(name) {
+  return name.replace(/\.[^.]+$/, '') || 'senjo';
+}

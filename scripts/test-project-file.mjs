@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
+import { baseName } from '../src/local-download.js';
 import { createMeasurementProject } from '../src/measurement-project.js';
 import { createPlacementCalculator } from '../src/placement-calculator.js';
 import { defaultPlacement } from '../src/point-placement.js';
@@ -103,4 +104,12 @@ test('invalid schema, duplicate ids, impossible counts and interrupted restore a
   assert.equal(result.project.placement(lines[0]), null);
   assert.match(result.warnings[0].reason, /点数が保存時と一致しません/);
   assert.equal(await prepareProjectRestore(data, payloadIdentity, lines, calculatePlacement, () => false), null);
+});
+
+test('download base names drop only the last extension and fall back to senjo', () => {
+  assert.equal(baseName('model.step'), 'model');
+  assert.equal(baseName('part.v2.igs'), 'part.v2');
+  assert.equal(baseName('noext'), 'noext');
+  assert.equal(baseName('.step'), 'senjo');
+  assert.equal(baseName(''), 'senjo');
 });
