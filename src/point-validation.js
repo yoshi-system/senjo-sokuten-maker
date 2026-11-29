@@ -1,6 +1,6 @@
 import { formatCoordinate } from './format-coordinate.js';
 
-const onLineToleranceMm = 1e-9;
+export const onLineToleranceMm = 1e-9;
 const turn = 2 * Math.PI;
 
 export function createPointMatcher(kernel, rows) {
