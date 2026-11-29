@@ -2,11 +2,17 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { encodePointCsv, readPointCsv } from '../src/point-csv.js';
+import { hasSpreadsheetFormulaRisk } from '../src/point-names.js';
 import { createPointMatcher, validatePoint } from '../src/point-validation.js';
 import { readStepModel } from '../src/step-kernel.js';
 import { createTestKernel } from './test-kernel.mjs';
 
 const header = 'record_type,line_id,point_name,X,Y,Z,start_remainder_mm,end_remainder_mm';
+
+test('spreadsheet formula risk follows the first non-space point-name character', () => {
+  for (const name of ['=1+1', ' +1', '\t-2', '@SUM(1)']) assert(hasSpreadsheetFormulaRisk(name));
+  for (const name of ['P0001', '点 = 1', '', null]) assert(!hasSpreadsheetFormulaRisk(name));
+});
 
 test('CSV quotes text and emits coordinates, remainders and zero-point summaries', () => {
   const point = { name: '基準, "A"\n続き', position: [25, -0, 3.1234567] };

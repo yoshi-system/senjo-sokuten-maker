@@ -706,6 +706,11 @@ async function checkMeasurements(page, checkFixture) {
   assert.equal(await pointRows.locator('input[aria-invalid="true"]').count(), 2);
   await page.getByLabel('2番目の点名', { exact: true }).fill('P0002');
   assert(await duplicate.isHidden());
+  await page.getByLabel('1番目の点名', { exact: true }).fill('=HYPERLINK("https://example.invalid")');
+  assert(await duplicate.isVisible());
+  assert.equal(await duplicate.textContent(), '1 件の点名はExcelなどで式や数値として扱われる可能性があります。');
+  assert.equal(await pointRows.locator('input[data-spreadsheet-formula-risk="true"]').count(), 1);
+  assert.equal(await pointRows.locator('input[aria-invalid="true"]').count(), 0);
   await page.getByLabel('1番目の点名', { exact: true }).fill('基準, "A"');
   const csv = await readDownload('wireframe-curves-points.csv');
   assert(csv.startsWith('\ufeffrecord_type,line_id,point_name,X,Y,Z,start_remainder_mm,end_remainder_mm\r\n'));

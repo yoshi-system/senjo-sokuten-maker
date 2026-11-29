@@ -34,7 +34,7 @@ fi
 rapidjson_patch="$repo_dir/scripts/occt-iges/rapidjson.patch"
 (
     cd "$thirdparty/rapidjson"
-    if ! git apply --reverse --check "$rapidjson_patch"; then
+    if ! git apply --reverse --check "$rapidjson_patch" 2>/dev/null; then
         git apply "$rapidjson_patch"
     fi
 )

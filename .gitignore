@@ -1,5 +1,7 @@
 /dist/
 /node_modules/
+/upstream/
+/occt-build-work/
 /.DS_Store
 /vendor/occt-iges/occt-wasm.mjs
 /vendor/occt-iges/occt-wasm.wasm.gz
