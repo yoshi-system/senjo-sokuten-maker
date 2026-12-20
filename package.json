@@ -28,7 +28,7 @@
     "occt-wasm": "5.18.3"
   },
   "devDependencies": {
-    "acorn": "8.19.0",
+    "acorn": "8.19.2",
     "esbuild": "0.28.2",
     "parse5": "8.1.1",
     "playwright-core": "1.65.1"
